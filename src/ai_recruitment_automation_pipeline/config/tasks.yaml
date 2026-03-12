@@ -1,0 +1,105 @@
+---
+orchestrate_recruitment_pipeline:
+  description: Interpret the HR manager's job description for {job_role} and coordinate
+    the entire recruitment pipeline. Read the job description file, set pipeline priorities,
+    and manage the flow between all recruitment agents to ensure efficient candidate
+    acquisition and processing.
+  expected_output: A comprehensive pipeline execution plan with task coordination
+    strategy, timeline expectations, and success criteria for the {job_role} recruitment
+    process.
+  agent: talent_acquisition_manager
+analyze_job_requirements:
+  description: Analyze the job description for {job_role} and extract structured requirements
+    including required skills, experience level, domain expertise, and location preferences
+    to create a comprehensive job profile for candidate targeting.
+  expected_output: A structured job profile with required technical skills, experience
+    requirements, domain expertise, preferred location, and role responsibilities
+    formatted as a candidate targeting guide.
+  agent: job_description_analyzer
+  context:
+  - orchestrate_recruitment_pipeline
+source_candidates_online:
+  description: Search the internet to find potential candidates for {job_role} using
+    the structured job profile. Conduct targeted searches using queries like "{job_role}
+    resume python", "machine learning engineer portfolio github", etc. For each candidate
+    found, create a structured record with name, skills, experience, and profile URLs.
+    Save all candidate data to a file called 'sourced_candidates.txt' for use by subsequent
+    agents.
+  expected_output: 'A file named ''sourced_candidates.txt'' containing 10-15 structured
+    candidate records with: candidate name, discovered skills/experience, profile
+    URLs, source platform, and brief matching notes. Each record should be clearly
+    formatted for easy parsing by subsequent agents.'
+  agent: candidate_sourcing_agent
+  context:
+  - analyze_job_requirements
+parse_candidate_information:
+  description: 'Read the ''sourced_candidates.txt'' file and parse detailed information
+    for each candidate. For each candidate, scrape their profile/resume content and
+    extract: name, email, phone, skills, experience years, companies, education. Save
+    the extracted data to ''parsed_candidates.txt'' with structured formatting for
+    the screening agent.'
+  expected_output: 'A file named ''parsed_candidates.txt'' with detailed structured
+    profiles containing: Name, Email, Phone, Skills list, Experience years, Previous
+    companies, Education, Portfolio links. Flag any candidates where contact information
+    could not be extracted.'
+  agent: resume_parsing_agent
+  context:
+  - source_candidates_online
+screen_and_rank_candidates:
+  description: 'Read the ''parsed_candidates.txt'' file and evaluate each candidate
+    for {job_role} using the scoring formula: 40% skill match, 25% experience match,
+    20% domain relevance, 10% cultural fit indicators, and 5% location compatibility.
+    Generate detailed scorecards and create ''ranked_candidates.txt'' with the top-ranked
+    candidates for outreach.'
+  expected_output: A file named 'ranked_candidates.txt' containing candidates ranked
+    by score with detailed scorecards showing individual criteria scores, overall
+    score, ranking position, and reasoning. Highlight top 5 candidates for outreach
+    with their complete contact information.
+  agent: resume_screening_agent
+  context:
+  - parse_candidate_information
+send_outreach_emails:
+  description: Read the 'ranked_candidates.txt' file and send personalized recruitment
+    emails to the top 5 candidates for {job_role}. Create personalized emails with
+    greetings, job descriptions, selection reasons, and interview invitations. Save
+    all email activities to 'outreach_log.txt' for tracking and follow-up.
+  expected_output: 'A file named ''outreach_log.txt'' containing email records for
+    each contacted candidate: recipient details, email content sent, timestamp, tracking
+    status, and personalization notes. Include email templates used for future reference.'
+  agent: email_outreach_agent
+  context:
+  - screen_and_rank_candidates
+engage_with_candidates:
+  description: Handle follow-up conversations with candidates who respond to outreach
+    emails for {job_role}. Answer questions about the role, company culture, compensation,
+    and next steps. Assess genuine candidate interest and qualify interested candidates
+    for interview scheduling.
+  expected_output: Candidate engagement summary with conversation logs, interest assessments,
+    and a list of qualified candidates ready for interview scheduling. Include any
+    questions raised and answers provided.
+  agent: candidate_engagement_agent
+  context:
+  - send_outreach_emails
+schedule_interviews:
+  description: Coordinate interview scheduling between qualified candidates and interviewers
+    for {job_role}. Collect candidate availability, check interviewer schedules, find
+    optimal time slots, and create structured interview schedules with all necessary
+    details.
+  expected_output: Complete interview schedule with confirmed time slots, participant
+    details, meeting links, and interview format specifications. Include backup scheduling
+    options and coordination confirmations.
+  agent: interview_scheduling_agent
+  context:
+  - engage_with_candidates
+generate_pipeline_analytics:
+  description: Analyze the complete recruitment pipeline data for {job_role} including
+    metrics like candidates sourced, screened, emails sent, responses received, interviews
+    scheduled, and estimated time to hire. Identify bottlenecks, conversion rates,
+    and provide actionable insights for pipeline optimization.
+  expected_output: Comprehensive recruitment analytics dashboard with key metrics,
+    conversion rates between pipeline stages, bottleneck identification, time-to-hire
+    estimates, and actionable recommendations for improving the recruitment process
+    efficiency.
+  agent: pipeline_analytics_agent
+  context:
+  - schedule_interviews
